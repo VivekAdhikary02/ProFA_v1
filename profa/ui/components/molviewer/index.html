@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" id="molstar-css" href="./molstar.css" />
+<style>
+@font-face{font-family:'ProFA Sans';font-weight:400;src:url('/app/static/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+2212;}
+@font-face{font-family:'ProFA Sans';font-weight:500;src:url('/app/static/fonts/atkinson-hyperlegible-next-latin-500-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+2212;}
+@font-face{font-family:'ProFA Sans';font-weight:600;src:url('/app/static/fonts/atkinson-hyperlegible-next-latin-600-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+2212;}
+@font-face{font-family:'ProFA Sans';font-weight:700;src:url('/app/static/fonts/atkinson-hyperlegible-next-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+2212;}
+@font-face{font-family:'ProFA Sans';font-weight:400;src:url('/app/static/fonts/ibm-plex-sans-greek-400-normal.woff2') format('woff2');unicode-range:U+0370-03FF;}
+@font-face{font-family:'ProFA Sans';font-weight:600;src:url('/app/static/fonts/ibm-plex-sans-greek-600-normal.woff2') format('woff2');unicode-range:U+0370-03FF;}
+@font-face{font-family:'ProFA Sans';font-weight:700;src:url('/app/static/fonts/ibm-plex-sans-greek-600-normal.woff2') format('woff2');unicode-range:U+0370-03FF;}
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: 'ProFA Sans', 'Segoe UI', system-ui, sans-serif; }
+  #wrap { border-radius: 10px; overflow: hidden; }
+  #wrap { position: relative; width: 100%; }
+  #app { position: absolute; inset: 0; }
+  #bar { position: absolute; right: 8px; bottom: 8px; z-index: 20; display: flex; gap: 6px; }
+  #bar button { font: 600 14px 'ProFA Sans', 'Segoe UI', system-ui, sans-serif; padding: 6px 11px; border: 1px solid #D6DCE5;
+                background: rgba(255,255,255,.94); color: #172033; border-radius: 7px; cursor: pointer; }
+  #bar button:hover { border-color: #2350C7; color: #2350C7; }
+  #bar button:focus-visible { outline: 2px solid #2350C7; outline-offset: 1px; }
+  body.dark #bar button { background: rgba(21,30,46,.94); color: #E4E9F2; border-color: #2A374F; }
+  body.dark #bar button:hover { border-color: #7A98F7; color: #7A98F7; }
+  .msp-state-snapshot-viewport-controls, .msp-snapshot-description-wrapper { display: none !important; }
+  #lbl { position: fixed; inset: 0; pointer-events: none; z-index: 3000; overflow: hidden; }
+  #lbl svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #lbl .tag { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; font: 700 13.5px/1.2 'ProFA Sans', 'Segoe UI', system-ui, sans-serif;
+              padding: 4px 9px 4px 8px; border-radius: 7px; background: rgba(255,255,255,.96); color: #141C2E;
+              border: 1.5px solid var(--c); box-shadow: 0 2px 8px rgba(10,20,40,.28); }
+  #lbl .tag b { color: var(--c); font-weight: 700; margin-left: 6px; }
+  body.dark #lbl .tag { background: rgba(21,30,46,.96); color: #E8ECF4; box-shadow: 0 2px 10px rgba(0,0,0,.55); }
+  #status { position: absolute; left: 10px; bottom: 10px; z-index: 20; font-size: 12px; color: #555; background: rgba(255,255,255,.85);
+            padding: 3px 6px; border-radius: 3px; }
+</style>
+<script src="./molstar.js"></script>
+</head>
+<body>
+<div id="wrap"><div id="app"></div>
+  <div id="bar">
+    <button id="shot" title="Save the current view as a PNG image">Save image</button>
+    <button id="reset" title="Reset the camera">Reset view</button>
+    <button id="spin" title="Rotate the structure">Spin</button>
+  </div>
+  <div id="status">Loading Mol*…</div>
+</div>
+<div id="lbl"><svg id="lblsvg"></svg></div>
+<script>
+(function () {
+  const send = (type, extra) => window.parent.postMessage(Object.assign({ isStreamlitMessage: true, type }, extra || {}), '*');
+  let labels = [], drawSub = null, viewer = null, blobUrl = null, lastStructureKey = null, lastScene = null, lastFocus = null, spinning = false, height = 560, fileName = 'profa';
+  const status = document.getElementById('status');
+  const wrap = document.getElementById('wrap');
+
+  function setHeight(h) {
+    height = h; wrap.style.height = h + 'px'; send('streamlit:setFrameHeight', { height: h });
+    setTimeout(() => { try { if (viewer) viewer.handleResize(); } catch (e) { try { viewer.plugin.handleResize(); } catch (e2) {} } }, 60);
+  }
+
+  // Angle labels as an HTML overlay that follows each C-alpha every frame: unlike text inside the 3D scene,
+  // it can never be hidden behind the protein, whatever the pose.
+  const lbl = document.getElementById('lbl'), svg = document.getElementById('lblsvg'), NS = 'http://www.w3.org/2000/svg';
+  function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+  function buildLabels(list) {
+    labels = list || [];
+    lbl.querySelectorAll('.tag').forEach(n => n.remove()); svg.innerHTML = '';
+    for (const L of labels) {
+      const parts = String(L.text).split('  ');
+      const tag = document.createElement('div'); tag.className = 'tag'; tag.style.setProperty('--c', L.colour);
+      tag.innerHTML = esc(parts[0]) + (parts[1] ? '<b>' + esc(parts[1]) + '</b>' : '');
+      lbl.appendChild(tag); L.tag = tag;
+      L.line = document.createElementNS(NS, 'line'); L.line.setAttribute('stroke', L.colour); L.line.setAttribute('stroke-width', '2');
+      L.halo = document.createElementNS(NS, 'circle'); L.halo.setAttribute('r', '7'); L.halo.setAttribute('fill', 'none');
+      L.halo.setAttribute('stroke', '#ffffff'); L.halo.setAttribute('stroke-width', '2.5'); L.halo.setAttribute('opacity', '.9');
+      L.dot = document.createElementNS(NS, 'circle'); L.dot.setAttribute('r', '5'); L.dot.setAttribute('fill', L.colour);
+      L.dot.setAttribute('stroke', '#ffffff'); L.dot.setAttribute('stroke-width', '1.5');
+      svg.appendChild(L.line); svg.appendChild(L.halo); svg.appendChild(L.dot);
+    }
+    placeLabels();
+  }
+  function placeLabels() {
+    if (!viewer || !labels.length) return;
+    const c3d = viewer.plugin.canvas3d; if (!c3d) return;
+    const canvas = c3d.webgl.gl.canvas, r = canvas.getBoundingClientRect();
+    if (!r.width || !canvas.width) return;
+    const sx = r.width / canvas.width, sy = r.height / canvas.height, out = [0, 0, 0, 0], placed = [];
+    const items = labels.map(L => {
+      c3d.camera.project(out, L.xyz);
+      const x = r.left + out[0] * sx, y = r.top + (canvas.height - out[1]) * sy;
+      const ok = out[3] > 0 && out[2] >= 0 && out[2] <= 1 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      return { L, x, y, ok };
+    }).sort((a, b) => a.y - b.y);
+    for (const it of items) {
+      const { L, x, y, ok } = it;
+      const vis = ok ? '' : 'none';
+      L.tag.style.display = vis; L.line.style.display = vis; L.dot.style.display = vis; L.halo.style.display = vis;
+      if (!ok) continue;
+      const w = L.tag.offsetWidth || 120, h = L.tag.offsetHeight || 24;
+      let ty = y - 30;                                   // label sits above its atom, nudged up past any label it would cover
+      for (let k = 0; k < 12; k++) {
+        const hit = placed.find(p => Math.abs(p.x - x) < (p.w + w) / 2 + 4 && Math.abs(p.y - ty) < h + 3);
+        if (!hit) break; ty = hit.y - h - 4;
+      }
+      ty = Math.max(r.top + h + 2, ty);
+      const tx = Math.min(Math.max(x, r.left + w / 2 + 4), r.right - w / 2 - 4);
+      placed.push({ x: tx, y: ty, w });
+      L.tag.style.left = tx + 'px'; L.tag.style.top = ty + 'px';
+      L.line.setAttribute('x1', x); L.line.setAttribute('y1', y); L.line.setAttribute('x2', tx); L.line.setAttribute('y2', ty);
+      L.dot.setAttribute('cx', x); L.dot.setAttribute('cy', y); L.halo.setAttribute('cx', x); L.halo.setAttribute('cy', y);
+    }
+  }
+
+  async function ensureViewer(dark) {
+    if (viewer) return viewer;
+    viewer = await molstar.Viewer.create('app', {
+      layoutIsExpanded: false, layoutShowControls: false, layoutShowRemoteState: false, layoutShowSequence: true,
+      layoutShowLog: false, layoutShowLeftPanel: false, collapseLeftPanel: true,
+      viewportShowExpand: true, viewportShowSelectionMode: false, viewportShowAnimation: false,
+      viewportShowTrajectoryControls: false, pdbProvider: 'rcsb', emdbProvider: 'rcsb',
+    });
+    try { drawSub = viewer.plugin.canvas3d.didDraw.subscribe(() => placeLabels()); } catch (e) { console.warn(e); }
+    window.addEventListener('resize', () => requestAnimationFrame(placeLabels));
+    viewer.plugin.behaviors.interaction.click.subscribe(({ current }) => {
+      try {
+        const S = molstar.lib.structure;
+        if (!S.StructureElement.Loci.is(current.loci)) return;
+        const loc = S.StructureElement.Loci.getFirstLocation(current.loci);
+        if (!loc) return;
+        const P = S.StructureProperties;
+        const ins = P.residue.pdbx_PDB_ins_code(loc) || '';
+        send('streamlit:setComponentValue', { dataType: 'json', value: {
+          event: 'click', chain_id: P.chain.auth_asym_id(loc), residue_id: String(P.residue.auth_seq_id(loc)) + ins,
+          residue_name: P.atom.auth_comp_id(loc), atom: P.atom.auth_atom_id(loc), t: Date.now() } });
+      } catch (e) { console.warn(e); }
+    });
+    return viewer;
+  }
+
+  async function render(args) {
+    if (args.height && args.height !== height) setHeight(args.height);
+    fileName = args.file_name || fileName;
+    const css = document.getElementById('molstar-css'); const want = args.dark ? './molstar-dark.css' : './molstar.css';
+    if (!css.getAttribute('href').endsWith(want.slice(2))) css.setAttribute('href', want);
+    document.body.classList.toggle('dark', !!args.dark);
+    const v = await ensureViewer(args.dark);
+    const structureKey = args.structure_key;
+    if (structureKey !== lastStructureKey) {
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+      blobUrl = URL.createObjectURL(new Blob([args.structure], { type: 'text/plain' }));
+      lastStructureKey = structureKey; lastScene = null;
+    }
+    const sceneObj = Object.assign({}, args.scene || {}); const overlay = sceneObj.profa_labels || [];
+    delete sceneObj.profa_labels;
+    if (overlay.length) {                                  // the overlay replaces Mol*'s in-scene text; arcs stay in 3D
+      const walk = n => { if (!n) return; if (n.kind === 'primitives') n.params = Object.assign({}, n.params, { label_opacity: 0 });
+                          (n.children || []).forEach(walk); };
+      sceneObj.root = JSON.parse(JSON.stringify(sceneObj.root)); walk(sceneObj.root);
+    }
+    const scene = JSON.stringify(sceneObj);
+    if (scene !== lastScene) {
+      const keep = lastScene !== null && args.keep_camera;
+      const data = scene.split('profa://structure').join(blobUrl);
+      status.textContent = 'Drawing…';
+      try {
+        await v.loadMvsData(data, 'mvsj', { replaceExisting: true, keepCamera: keep });
+        status.textContent = '';
+      } catch (e) { status.textContent = 'Could not draw: ' + e; console.error(e); }
+      lastScene = scene;
+      buildLabels(overlay.map(o => Object.assign({}, o)));
+      if (args.auto_spin && !spinning && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        spinning = true;
+        const tb = v.plugin.canvas3d.props.trackball;
+        v.plugin.canvas3d.setProps({ trackball: { ...tb, animate: { name: 'spin', params: { speed: 0.04, axis: [0, -1, 0] } } } });
+      }
+    }
+  }
+
+  document.getElementById('shot').onclick = async () => {
+    if (!viewer) return;
+    try { await viewer.plugin.helpers.viewportScreenshot.download(fileName + '.png'); }
+    catch (e) {
+      const uri = await viewer.plugin.helpers.viewportScreenshot.getImageDataUri();
+      const a = document.createElement('a'); a.href = uri; a.download = fileName + '.png'; a.click();
+    }
+  };
+  document.getElementById('reset').onclick = () => { if (viewer) viewer.plugin.managers.camera.reset(); };
+  document.getElementById('spin').onclick = () => {
+    if (!viewer) return;
+    spinning = !spinning;
+    const canvas = viewer.plugin.canvas3d;
+    canvas.setProps({ trackball: { ...canvas.props.trackball, animate: spinning ? { name: 'spin', params: { speed: 0.08, axis: [0, -1, 0] } } : { name: 'off', params: {} } } });
+  };
+
+  window.addEventListener('message', (ev) => {
+    const d = ev.data;
+    if (d && d.type === 'streamlit:render') render(d.args || {});
+  });
+  setHeight(560);
+  send('streamlit:componentReady', { apiVersion: 1 });
+})();
+</script>
+</body>
+</html>
