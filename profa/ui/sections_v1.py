@@ -372,7 +372,7 @@ def display_sequence_extras(sequences):
 EXAMPLE_PAIRS = [
     ("Adenylate kinase", "4AKE", "1AKE", "The lid closes over an inhibitor."),
     ("Calmodulin", "1CFD", "1CLL", "Calcium reshapes both lobes."),
-    ("HIV-1 protease", "3PHV", "1HSG", "The flaps close on a drug."),
+    ("HIV protease", "3PHV", "1HSG", "HIV-1 free, HIV-2 with a drug."),
     ("Haemoglobin", "4HHB", "1HHO", "Deoxy and oxy states."),
 ]
 
