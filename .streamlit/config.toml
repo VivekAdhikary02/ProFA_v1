@@ -1,0 +1,138 @@
+[client]
+showSidebarNavigation = true
+toolbarMode = "viewer"
+
+[server]
+headless = true
+address = "0.0.0.0"
+port = 8501
+enableStaticServing = true
+
+[browser]
+gatherUsageStats = false
+
+# ProFA design tokens. Light and dark palettes; the reader switches in Menu > Settings.
+[theme]
+font = "ProFA Sans, 'Segoe UI', system-ui, sans-serif"
+headingFont = "ProFA Sans, 'Segoe UI', system-ui, sans-serif"
+codeFont = "IBM Plex Mono, Consolas, monospace"
+headingFontWeights = [700, 700, 600, 600, 600, 600]
+headingFontSizes = ["2.25rem", "1.55rem", "1.25rem", "1.08rem", "1rem", "0.95rem"]
+baseFontSize = 17
+baseRadius = "0.45rem"
+buttonRadius = "0.45rem"
+showWidgetBorder = true
+showSidebarBorder = true
+
+[theme.light]
+primaryColor = "#2350C7"
+backgroundColor = "#F6F7F9"
+secondaryBackgroundColor = "#ECEFF4"
+textColor = "#141C2E"
+linkColor = "#2350C7"
+borderColor = "#AEB9C8"
+dataframeBorderColor = "#C6CFDB"
+chartCategoricalColors = ["#2350C7", "#C8325E", "#12867A", "#D98E04", "#6B4FBB", "#5A6478"]
+
+[theme.light.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F4F8"
+borderColor = "#C6CFDB"
+
+[theme.dark]
+primaryColor = "#4C6EF0"
+backgroundColor = "#0E1522"
+secondaryBackgroundColor = "#1A2436"
+textColor = "#E4E9F2"
+linkColor = "#8FA9F8"
+borderColor = "#2A374F"
+dataframeBorderColor = "#26324A"
+chartCategoricalColors = ["#7A98F7", "#F06A93", "#3CC4B2", "#F2B33D", "#A58BF0", "#94A0B4"]
+
+[theme.dark.sidebar]
+backgroundColor = "#121B2B"
+secondaryBackgroundColor = "#1A2436"
+borderColor = "#22304A"
+
+# ProFA Sans: Atkinson Hyperlegible Next (Braille Institute, SIL OFL) for Latin text, IBM Plex Sans (SIL OFL) for Greek.
+[[theme.fontFaces]]
+family = "ProFA Sans"
+url = "app/static/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2"
+weight = 400
+unicodeRange = "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+
+[[theme.fontFaces]]
+family = "ProFA Sans"
+url = "app/static/fonts/atkinson-hyperlegible-next-latin-ext-400-normal.woff2"
+weight = 400
+unicodeRange = "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+
+[[theme.fontFaces]]
+family = "ProFA Sans"
+url = "app/static/fonts/atkinson-hyperlegible-next-latin-500-normal.woff2"
+weight = 500
+unicodeRange = "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+
+[[theme.fontFaces]]
+family = "ProFA Sans"
+url = "app/static/fonts/atkinson-hyperlegible-next-latin-ext-500-normal.woff2"
+weight = 500
+unicodeRange = "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+
+[[theme.fontFaces]]
+family = "ProFA Sans"
+url = "app/static/fonts/atkinson-hyperlegible-next-latin-600-normal.woff2"
+weight = 600
+unicodeRange = "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+
+[[theme.fontFaces]]
+family = "ProFA Sans"
+url = "app/static/fonts/atkinson-hyperlegible-next-latin-ext-600-normal.woff2"
+weight = 600
+unicodeRange = "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+
+[[theme.fontFaces]]
+family = "ProFA Sans"
+url = "app/static/fonts/atkinson-hyperlegible-next-latin-700-normal.woff2"
+weight = 700
+unicodeRange = "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+
+[[theme.fontFaces]]
+family = "ProFA Sans"
+url = "app/static/fonts/atkinson-hyperlegible-next-latin-ext-700-normal.woff2"
+weight = 700
+unicodeRange = "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+
+[[theme.fontFaces]]
+family = "ProFA Sans"
+url = "app/static/fonts/ibm-plex-sans-greek-400-normal.woff2"
+weight = 400
+unicodeRange = "U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF"
+
+[[theme.fontFaces]]
+family = "ProFA Sans"
+url = "app/static/fonts/ibm-plex-sans-greek-500-normal.woff2"
+weight = 500
+unicodeRange = "U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF"
+
+[[theme.fontFaces]]
+family = "ProFA Sans"
+url = "app/static/fonts/ibm-plex-sans-greek-600-normal.woff2"
+weight = 600
+unicodeRange = "U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF"
+
+[[theme.fontFaces]]
+family = "ProFA Sans"
+url = "app/static/fonts/ibm-plex-sans-greek-600-normal.woff2"
+weight = 700
+unicodeRange = "U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF"
+
+[[theme.fontFaces]]
+family = "IBM Plex Mono"
+url = "app/static/fonts/ibm-plex-mono-latin-400-normal.woff2"
+weight = 400
+
+[[theme.fontFaces]]
+family = "IBM Plex Mono"
+url = "app/static/fonts/ibm-plex-mono-latin-500-normal.woff2"
+weight = 500
