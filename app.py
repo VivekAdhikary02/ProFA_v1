@@ -41,7 +41,7 @@ st.set_page_config(
 PAGES = {}
 EXAMPLES = [
     ("1J7W", "Haemoglobin HbβYQ mutant", "4 chains, X-ray, the manuscript example"),
-    ("1HSG", "HIV-1 protease with an inhibitor", "ligand site and pocket"),
+    ("1HSG", "HIV-2 protease with an inhibitor", "ligand site and pocket"),
     ("1CRN", "Crambin", "46 residues, 1.5 Å"),
     ("1D3Z", "Ubiquitin", "NMR ensemble of 10 models"),
     ("P69905", "Haemoglobin α", "AlphaFold DB model with PAE"),

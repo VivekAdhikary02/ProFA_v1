@@ -1,8 +1,9 @@
 # ProFA
 
-**ProFA** (Integrated Geometric and Physicochemical Protein Analysis) is a Streamlit web server for protein structure analysis
+**ProFA** is a Streamlit web server for protein structure analysis
 centred on the Cα virtual bond angle κ, with a full set of structural, validation and physicochemical analyses around it.
 
+- Live server: https://profastructureanalyzer.streamlit.app/
 - Source code: https://github.com/VivekAdhikary02/ProFA
 - Licence: MIT (see `LICENSE`)
 
@@ -27,12 +28,12 @@ centred on the Cα virtual bond angle κ, with a full set of structural, validat
 Every analysis was checked against an independent program; the reference outputs are stored in `tests/reference/` and the
 comparisons run with the test suite. In short: secondary structure matches mkdssp 4.6.1 on every residue tested; Ramachandran
 verdicts match MolProbity on all 1,910 test residues; Cβ deviations match MolProbity exactly; GNM/ANM match ProDy; shape
-descriptors and RMSF match MDTraj; TM-scores agree with US-align within 0.004; SASA and buried surface agree with FreeSASA
-within 1–3%; contact maps and ligand sites are identical to MDTraj and gemmi.
+descriptors and RMSF match MDTraj; TM-scores agree with US-align within 0.004; SASA is identical to FreeSASA and buried
+surface areas agree within 2%; contact maps and ligand sites are identical to MDTraj and gemmi.
 
 ## Installation
 
-ProFA needs Python 3.10 or newer. With [uv](https://docs.astral.sh/uv/):
+ProFA needs Python 3.11, 3.12 or 3.13. With [uv](https://docs.astral.sh/uv/):
 
     uv sync
     uv run streamlit run app.py
@@ -53,9 +54,10 @@ static/fonts/                Atkinson Hyperlegible Next, IBM Plex Sans (Greek) a
 profa/
   io/                       Loading (PDB, mmCIF, gzip), validation, fetching from RCSB and AlphaFold DB
   core/                     Structure data model and coordinate export
-  analysis/                 All analyses (angles, ca_geometry, secondary, ramachandran, surface, contacts,
-                            interactions, interfaces, quality, cbeta, flexibility, shape, ligands, pockets,
-                            compare, ensemble, sequence, sequence_extras, batch, pipeline)
+  analysis/                 All analyses (angles, ca_geometry, distances, geometry, secondary, ramachandran,
+                            surface, contacts, interactions, interfaces, quality, cbeta, flexibility,
+                            shape, ligands, pockets, compare, ensemble, sequence, sequence_extras,
+                            batch, pipeline)
   report/                   Tables, PDF report builder, ZIP export
   ui/                       Design layer, plots, pages and sections, guide, home page, 3D viewer and MolViewSpec scenes
     components/molviewer/   Bundled Mol* viewer (MIT) and the Streamlit component page
